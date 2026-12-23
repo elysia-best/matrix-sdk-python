@@ -25,7 +25,7 @@ def _run_build_bindings(profile: str) -> None:
 
 
 def _default_profile() -> str:
-    return os.environ.get("MATRIX_SDK_PYTHON_RUST_PROFILE", "dist")
+    return os.environ.get("MATRIX_SDK_PYTHON_RUST_PROFILE", "small-release-stripped")
 
 
 def build_wheel(wheel_directory: str, config_settings=None, metadata_directory=None) -> str:

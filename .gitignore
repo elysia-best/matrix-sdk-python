@@ -6,6 +6,10 @@ build/
 dist/
 .venv/
 
+# Ignore AI agents
+/.workbuddy/*
+
+# Ignore generated files
 src/matrix_sdk_python/_generated/*.dll
 src/matrix_sdk_python/_generated/*.dylib
 src/matrix_sdk_python/_generated/*.so

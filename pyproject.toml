@@ -5,7 +5,7 @@ backend-path = ["."]
 
 [project]
 name = "matrix-sdk-python"
-version = "0.19.1"
+version = "0.21.0"
 description = "Python bindings for matrix-rust-sdk via UniFFI"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -60,12 +60,12 @@ skip = "*-musllinux_* pp*"
 build-verbosity = 1
 test-command = "pytest {project}/tests/test_smoke.py"
 test-requires = ["pytest"]
-before-build = "python scripts/build_bindings.py --profile dist --clean"
+before-build = "python scripts/build_bindings.py --profile small-release-stripped --clean"
 
 [tool.cibuildwheel.environment]
 PYTHONUTF8 = "1"
 MATRIX_SDK_PYTHON_SKIP_BUILD = "1"
-MATRIX_SDK_PYTHON_RUST_PROFILE = "dist"
+MATRIX_SDK_PYTHON_RUST_PROFILE = "small-release-stripped"
 
 [tool.cibuildwheel.linux]
 before-all = "curl -LsSf https://astral.sh/uv/install.sh | sh"
