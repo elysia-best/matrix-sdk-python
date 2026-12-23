@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -102,6 +103,47 @@ def generate_python_bindings(library_path: Path) -> None:
     )
 
 
+def fix_default_arguments(path: Path) -> None:
+    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    changed = False
+
+    for index, line in enumerate(lines):
+        match = re.match(r"^(\s*def \w+\()(.*)(\)(?:\s*-> .*)?:\s*)$", line)
+        if not match:
+            continue
+        prefix, params, suffix = match.groups()
+        if "*" in params:
+            continue
+
+        parts = []
+        depth = 0
+        start = 0
+        for pos, char in enumerate(params):
+            if char in "[({":
+                depth += 1
+            elif char in "])}":
+                depth -= 1
+            elif char == "," and depth == 0:
+                parts.append(params[start:pos])
+                start = pos + 1
+        parts.append(params[start:])
+
+        defaults = [i for i, part in enumerate(parts) if "=" in part]
+        if not defaults:
+            continue
+        required_after_default = next((i for i in range(defaults[0] + 1, len(parts)) if "=" not in parts[i]), None)
+        if required_after_default is None:
+            continue
+
+        for i in (i for i in defaults if i < required_after_default):
+            parts[i] = parts[i].partition("=")[0].rstrip()
+        lines[index] = prefix + ", ".join(part.strip() for part in parts) + suffix
+        changed = True
+
+    if changed:
+        path.write_text("".join(lines), encoding="utf-8")
+
+
 def copy_native_library(library_path: Path) -> None:
     destination = GENERATED_DIR / library_path.name
     shutil.copy2(library_path, destination)
@@ -136,6 +178,8 @@ def main() -> int:
 
     library_path = build_rust_library(profile)
     generate_python_bindings(library_path)
+    for path in sorted(GENERATED_DIR.glob("*.py")):
+        fix_default_arguments(path)
     copy_native_library(library_path)
     write_generated_package_init()
 
